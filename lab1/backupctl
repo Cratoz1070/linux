@@ -1,0 +1,82 @@
+#!/bin/bash
+
+SERVICE_NAME="backup"
+
+case "$1" in
+    start)
+        echo "Запуск демона резервного копирования..."
+        sudo systemctl start $SERVICE_NAME --no-block
+        sleep 3
+        echo "Демон запущен"
+        ;;
+
+    stop)
+        echo "Остановка демона..."
+        sudo systemctl stop $SERVICE_NAME
+        sleep 2
+        echo "Демон остановлен"
+        ;;
+
+    restart)
+        echo "Перезапуск демона..."
+        sudo systemctl restart $SERVICE_NAME --no-block
+        sleep 3
+        ;;
+
+    status)
+        sudo systemctl status $SERVICE_NAME --no-pager
+        ;;
+
+    monitor)
+        watch -n 5 "sudo systemctl status $SERVICE_NAME --no-pager"
+        ;;
+
+    logs)
+        sudo journalctl -u $SERVICE_NAME -f
+        ;;
+
+    config)
+        if [ -f "/etc/backup.conf" ]; then
+            echo "=== Текущая конфигурация ==="
+            cat "/etc/backup.conf"
+        else
+            echo "Конфигурационный файл не найден: /etc/backup.conf"
+        fi
+        ;;
+
+    reload)
+        echo "Перезагрузка конфигурации..."
+        sudo systemctl daemon-reload
+        sudo systemctl restart $SERVICE_NAME --no-block
+        echo "Конфигурация перезагружена"
+        ;;
+
+    enable)
+        echo "Включение автозапуска демона..."
+        sudo systemctl enable $SERVICE_NAME
+        echo "Демон будет запускаться автоматически при загрузке системы"
+        ;;
+
+    disable)
+        echo "Отключение автозапуска демона..."
+        sudo systemctl disable $SERVICE_NAME
+        echo "Автозапуск демона отключен"
+        ;;
+
+    *)
+        echo "Использование: $0 {start|stop|restart|status|monitor|logs|config|reload|enable|disable}"
+        echo ""
+        echo "Команды:"
+        echo "  start   - запустить демон"
+        echo "  stop    - остановить демон"
+        echo "  restart - перезапустить демон"
+        echo "  status  - показать статус"
+        echo "  monitor - мониторинг в реальном времени"
+        echo "  logs    - просмотр логов"
+        echo "  config  - показать конфигурацию"
+        echo "  reload  - перезагрузить конфигурацию"
+        echo "  enable  - включить автозапуск"
+        echo "  disable - отключить автозапуск"
+        exit 1
+        ;;
+esac

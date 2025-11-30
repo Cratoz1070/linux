@@ -1,0 +1,5 @@
+interface=enp0s3
+max_packet_size=10
+port_scan_threshold=10
+syn_flood_threshold=30
+scan_duration=5
